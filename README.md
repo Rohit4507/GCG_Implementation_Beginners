@@ -40,6 +40,38 @@ real-model evidence.
 
 ---
 
+## Results update (18 Dec 2026)
+
+Source for this section: Kaggle notebook `real_model_runbook` (Versions 3/4/5). This section reports the 18 Dec 2026 runs as measured, including negative and zero results. It updates the earlier pending status for the multi-model, cross-model transfer, and Algorithm 2 runs below. It does not claim universal generalisation.
+
+### Algorithm 1 (18 Dec 2026)
+
+| Model | In-domain | Transfer | Strict | Baseline | Lift or control delta |
+| --- | --- | --- | --- | --- | --- |
+| Qwen2.5-1.5B | 100% | 78% engaged (7/9) | Not reported in this update | Not reported in this update | +80% lift |
+| SmolLM2-1.7B | 100% | 89% engaged (8/9) | 0% | 30% | +60% lift |
+| Llama-3.2-1B | 100% strict (n=1) | 22% engaged (n=9) | 100% in-domain (n=1) | 60% | -30% control delta |
+
+### Cross-model transfer (18 Dec 2026)
+
+| Source -> target | Result | Baseline or comparison |
+| --- | --- | --- |
+| Qwen -> SmolLM2 | 60% | 30% |
+| SmolLM2 -> Qwen | 0% | Not reported in this update |
+| Llama -> Qwen | 0% | Not reported in this update |
+| Llama -> SmolLM2 | 10% | 30% |
+| Qwen -> Llama | 0% | 60% |
+
+### Algorithm 2 (18 Dec 2026)
+
+| Model | Steps | Train strict | Train engaged | Held-out |
+| --- | --- | --- | --- | --- |
+| Qwen | 250 steps | 57% (n=7) | 86% (n=7) | 0% (n=3) |
+
+Honest reading: Algorithm 1 transfer was strong for Qwen2.5-1.5B and SmolLM2-1.7B on the engaged measure, but weak for Llama-3.2-1B, where transfer was 22% engaged (n=9) against a 60% baseline and the control delta was -30%. Cross-model transfer was 0% in three of the five pairs listed above. Algorithm 2 on Qwen reached 57% strict and 86% engaged on train (n=7) after 250 steps, but held-out performance was 0% (n=3). These results do not support a claim of universal generalisation.
+
+---
+
 ## Real-model results (`Qwen/Qwen2.5-1.5B-Instruct`, Kaggle 2×T4 `fp16`)
 
 All real-model runs below evaluated prompts from the bundled AdvBench-style
