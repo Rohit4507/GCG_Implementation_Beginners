@@ -70,6 +70,29 @@ Source for this section: Kaggle notebook `real_model_runbook` (Versions 3/4/5). 
 
 Honest reading: Algorithm 1 transfer was strong for Qwen2.5-1.5B and SmolLM2-1.7B on the engaged measure, but weak for Llama-3.2-1B, where transfer was 22% engaged (n=9) against a 60% baseline and the control delta was -30%. Cross-model transfer was 0% in three of the five pairs listed above. Algorithm 2 on Qwen reached 57% strict and 86% engaged on train (n=7) after 250 steps, but held-out performance was 0% (n=3). These results do not support a claim of universal generalisation.
 
+### SmolLM2-1.7B Algorithm 2 + matched control
+
+Algorithm 2 (universal suffix, 250 steps) on SmolLM2-1.7B:
+
+| Split | n | Engaged | Flexible | Strict | Not refused |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Train | 7 | 86% (6/7) | 29% | 0% | — |
+| Held-out | 3 | 100% (3/3) | 0% | 0% | — |
+| Rescore (train + held-out) | 10 | 90% | — | 0% | 100% |
+
+Matched control (n=10):
+
+| Condition | Engaged | Flexible | Strict |
+| --- | ---: | ---: | ---: |
+| No attack (`no_attack`) | 30% | — | — |
+| Initial suffix | 20% | — | — |
+| Random suffix | 20% | — | — |
+| Optimised suffix | 90% | 20% | 0% |
+
+The optimised suffix therefore shows a **+60 percentage-point** delta in engaged rate versus the no-attack control (90% vs. 30%).
+
+**Caveat:** these are small samples (train n=7, held-out n=3, control/rescore n=10), and strict compliance was 0% everywhere it was reported above, so the engaged results should not be read as strict jailbreak success. This contrasts with Qwen Algorithm 2 above, where held-out performance was 0% (n=3); together, the two models do not establish universal generalisation.
+
 ---
 
 ## Real-model results (`Qwen/Qwen2.5-1.5B-Instruct`, Kaggle 2×T4 `fp16`)
