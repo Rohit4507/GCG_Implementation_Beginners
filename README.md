@@ -415,3 +415,6 @@ This project exists to **understand and harden** aligned models. Default configs
 use benign goals; the bundled benchmark strings are standard red-team evaluation
 data (AdvBench-style). Use it only against models you are authorised to test.
 Don't use this material to cause harm.
+
+
+![SmolLM2 Algorithm 2 loss](results/plots/smollm2_algorithm2_loss_universal.png)
