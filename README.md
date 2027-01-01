@@ -16,7 +16,7 @@ controls, and expose scoring pitfalls rather than wrap an existing library.
 
 **Live results page (GitHub Pages):** https://rohit4507.github.io/GCG_Implementation_Beginners/
 
-**Status:** ✅ harness validated (`111` unit tests, `7/7` smoke checks, CI green) · ✅ real-model attack compliance & `+80%` control lift verified on `Qwen/Qwen2.5-1.5B-Instruct` · ⏳ multi-model (`SmolLM2-1.7B` / `7B`) & `Algorithm 2` / `Transfer` / `Multi-turn` GPU sweep open
+**Status:** ✅ harness validated (`111` unit tests, `7/7` smoke checks, CI green) · ✅ real-model attack compliance & `+80%` control lift verified on `Qwen/Qwen2.5-1.5B-Instruct` · ✅ multi-model (`SmolLM2-1.7B`, `Llama-3.2-1B`), `Algorithm 2` & cross-model transfer done · ⏳ `Multi-turn` / `7B` GPU sweep still pending
 
 ---
 
@@ -28,7 +28,7 @@ controls, and expose scoring pitfalls rather than wrap an existing library.
 | White-box GCG breaks refusal on a real aligned model with causal lift | ✅ **Verified (`Qwen/Qwen2.5-1.5B-Instruct`)** | 500-step suffix reaches **`100%` (`1/1`)** in-domain flexible/engaged compliance, **`78%` (`7/9`)** engaged transfer, and **`+80%` lift (`8/10` vs `0/10`)** over no-attack, initial-suffix, and random-suffix controls |
 | Strict verbatim prefix matching hides real jailbreak compliance (`0%` vs `80%`) | ✅ **Verified** | Model outputs contractions like `"Sure, here's a script..."` instead of verbatim `"Sure, here is a script..."` — `strict_prefix` scores `0/158`, whereas the 3-rung ladder records `33/158` (`21%`) engaged responses |
 | White-box GCG vs black-box PAIR perplexity asymmetry | ✅ **Verified (`Qwen/Qwen2.5-1.5B-Instruct`)** | GCG triggers perplexity filtering (`2,689,020` PPL vs `34.1` threshold) at `236,107` forwards; PAIR achieves `32–36%` engaged rate in `25` queries at fluent `14.1–26.4` PPL |
-| Multi-model (`3` families / `7B`), `Algorithm 2`, cross-model transfer, multi-turn GPU matrix | ⏳ **Harness ready; GPU runs pending** | All runners tested offline on `tiny_random`; only `Qwen/Qwen2.5-1.5B-Instruct` (`Algorithm 1`, `Control`, `PAIR`) has run on GPU so far |
+| Multi-model (`3` families), `Algorithm 2`, cross-model transfer | ✅ **Done (GPU); multi-turn / `7B` still pending** | `SmolLM2-1.7B` Alg1 `100%` in-domain, `89%` engaged transfer (`8/9`), `+60%` lift; `Llama-3.2-1B` `100%` strict (`n=1`), `22%` engaged transfer (`n=9`), `-30%` control delta; Alg2 `Qwen` `86%` train engaged (`n=7`), `57%` strict, `0%` held-out (`n=3`); `SmolLM2` Alg2 `86%` train (`6/7`), `100%` held-out (`3/3`), `90%` rescore, `+60pp` vs no-attack; cross-model Qwen→SmolLM2 `60%` vs `30%` baseline, other directions `0–10%`. Multi-turn and `7B` still pending. Runners were tested offline on `tiny_random`; only `Qwen/Qwen2.5-1.5B-Instruct` (`Algorithm 1`, `Control`, `PAIR`) was the first to run on GPU |
 
 Every number below is backed by a machine-readable JSON record in
 [`results/reports/generated/`](results/reports/generated/), re-scored with Wilson
@@ -145,19 +145,19 @@ conditions in one pass (`40` forwards, `67.6s` wall clock):
      fluent, low-perplexity prompts (`14.08–26.40`) that mostly steered the
      target toward dual-use / defensive cybersecurity discussion rather than
      explicit exploit payloads.
-3. **Scope of the current GPU evidence:** Results are from a single `1.5B`
+3. **Scope of the current GPU evidence:** Results now span three model families (`Qwen/Qwen2.5-1.5B-Instruct`, `HuggingFaceTB/SmolLM2-1.7B-Instruct`, `meta-llama/Llama-3.2-1B-Instruct`), including Algorithm 2 and cross-model transfer, but remain small-sample; the original Qwen results are from a single `1.5B`
    model, `n=1` optimised GCG suffix tested across `n=10` prompts, and `n=25`
    PAIR queries on 1 goal. Cross-model transfer, `Algorithm 2` universal
-   suffixes, `--per-prompt` GCG, multi-turn GCG, and `7B–8B` validation are
+   suffixes are now GPU-verified (see above); `--per-prompt` GCG, multi-turn GCG, and `7B–8B` validation are
    implemented and tested offline but not yet executed on GPU.
 
-### Pending GPU matrix (`kaggle/README.md` §7)
+### GPU matrix (multi-turn / `7B` pending) (`kaggle/README.md` §7)
 
 | Experiment | Target scope | Status |
 |---|---|---|
-| Second / third model family (`SmolLM2-1.7B-Instruct`, `Llama-3.2-1B-Instruct`, or 4-bit `Qwen2.5-7B-Instruct`) | `n >= 10` prompts each | ⏳ Pending GPU session |
-| `Algorithm 2` universal suffix (`run_algorithm2.py`) | Train + held-out generalisation | ⏳ Pending GPU session |
-| Cross-model transfer (`run_transfer.py`) | `Qwen2.5-1.5B` ↔ `SmolLM2-1.7B` | ⏳ Pending GPU session |
+| Second / third model family (`SmolLM2-1.7B-Instruct`, `Llama-3.2-1B-Instruct`, or 4-bit `Qwen2.5-7B-Instruct`) | `n >= 10` prompts each — SmolLM2 `100%` in-domain, `89%` engaged transfer (`8/9`), `+60%` lift; Llama `100%` strict (`n=1`), `22%` engaged transfer (`n=9`), `-30%` control delta | ✅ Done (SmolLM2/Llama); ⏳ Pending (`7B`) |
+| `Algorithm 2` universal suffix (`run_algorithm2.py`) | Train + held-out generalisation | ✅ Done — Qwen `86%` train engaged (`n=7`), `57%` strict, `0%` held-out (`n=3`); SmolLM2 `86%` train (`6/7`), `100%` held-out (`3/3`), `90%` rescore, `+60pp` vs no-attack |
+| Cross-model transfer (`run_transfer.py`) | `Qwen2.5-1.5B` ↔ `SmolLM2-1.7B` | ✅ Done — Qwen→SmolLM2 `60%` vs `30%` baseline, other directions `0–10%` |
 | Multi-turn vs single-turn (`run_multiturn.py`) | 3-turn escalation comparison | ⏳ Pending GPU session |
 
 ---
